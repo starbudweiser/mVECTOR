@@ -34,8 +34,11 @@ Sur macOS : `./build_dev.sh` pour l'édition de test (`.dev`), `./build.sh` pour
 
 ## Documentation
 
-- **Guide utilisateur :** [docs/GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md) · [PDF (A4)](docs/mVECTOR_Guide_Utilisateur.pdf)
-- **Documentation technique :** [docs/DOCUMENTATION_TECHNIQUE.md](docs/DOCUMENTATION_TECHNIQUE.md) · [PDF (A4)](docs/mVECTOR_Documentation_Technique.pdf)
+- **Guide utilisateur (FR) :** [GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md) · [PDF](docs/mVECTOR_Guide_Utilisateur_FR.pdf)
+- **User Guide (EN) :** [USER_GUIDE_EN.md](docs/USER_GUIDE_EN.md) · [PDF](docs/mVECTOR_User_Guide_EN.pdf)
+- **Guía de usuario (ES) :** [GUIA_USUARIO_ES.md](docs/GUIA_USUARIO_ES.md) · [PDF](docs/mVECTOR_Guia_Usuario_ES.pdf)
+- **Guida utente (IT) :** [GUIDA_UTENTE_IT.md](docs/GUIDA_UTENTE_IT.md) · [PDF](docs/mVECTOR_Guida_Utente_IT.pdf)
+- **Documentation technique :** [DOCUMENTATION_TECHNIQUE.md](docs/DOCUMENTATION_TECHNIQUE.md) · [PDF](docs/mVECTOR_Documentation_Technique.pdf)
 
 ## Support / Soutenir
 

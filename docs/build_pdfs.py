@@ -259,11 +259,12 @@ def render_pdf(md_file: str, pdf_file: str) -> None:
 
 
 if __name__ == "__main__":
-    render_pdf(
-        os.path.join(DOCS, "GUIDE_UTILISATEUR.md"),
-        os.path.join(DOCS, "mVECTOR_Guide_Utilisateur.pdf"),
-    )
-    render_pdf(
-        os.path.join(DOCS, "DOCUMENTATION_TECHNIQUE.md"),
-        os.path.join(DOCS, "mVECTOR_Documentation_Technique.pdf"),
-    )
+    targets = [
+        ("GUIDE_UTILISATEUR.md", "mVECTOR_Guide_Utilisateur_FR.pdf"),
+        ("USER_GUIDE_EN.md", "mVECTOR_User_Guide_EN.pdf"),
+        ("GUIA_USUARIO_ES.md", "mVECTOR_Guia_Usuario_ES.pdf"),
+        ("GUIDA_UTENTE_IT.md", "mVECTOR_Guida_Utente_IT.pdf"),
+        ("DOCUMENTATION_TECHNIQUE.md", "mVECTOR_Documentation_Technique.pdf"),
+    ]
+    for src, dst in targets:
+        render_pdf(os.path.join(DOCS, src), os.path.join(DOCS, dst))
