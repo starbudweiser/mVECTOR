@@ -39,7 +39,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 EOF
 
 if [ -x "$SIGN_SCRIPT" ]; then
-  "$SIGN_SCRIPT" "$APP_BUNDLE" --icon "$ROOT/assets/AppIcon.icns"
+  "$SIGN_SCRIPT" "$APP_BUNDLE" "$VERSION"
 fi
 
 mkdir -p "$OUT_DIR"
