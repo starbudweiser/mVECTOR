@@ -1,6 +1,7 @@
 /target
 /dist
 .DS_Store
+Icon?
 *.log
 *.part
 .env
