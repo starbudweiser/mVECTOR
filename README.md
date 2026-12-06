@@ -32,6 +32,11 @@ cargo build -p mvector-app --release
 
 Sur macOS : `./build_dev.sh` pour l'édition de test (`.dev`), `./build.sh` pour l'installation locale dans `~/Applications/Applications Personnelles`.
 
+## Documentation
+
+- **Guide utilisateur :** [docs/GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md) · [PDF (A4)](docs/mVECTOR_Guide_Utilisateur.pdf)
+- **Documentation technique :** [docs/DOCUMENTATION_TECHNIQUE.md](docs/DOCUMENTATION_TECHNIQUE.md) · [PDF (A4)](docs/mVECTOR_Documentation_Technique.pdf)
+
 ## Support / Soutenir
 
 Si mVECTOR vous est utile, vous pouvez soutenir le projet sur [GitHub Sponsors](https://github.com/sponsors/starbudweiser).
