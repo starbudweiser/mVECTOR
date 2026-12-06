@@ -1,0 +1,37 @@
+# mVECTOR
+
+Application de bureau macOS et Windows en Rust (Tauri v2) pour vectoriser des images bitmap localement avec précision sous-pixel.
+
+## About
+
+mVECTOR converts bitmap images (PNG, JPEG, WebP, TIFF, BMP, GIF, ICO, TGA, QOI, PSD, HEIC, PDF) into clean vector files (SVG, PDF, EPS, DXF) locally on macOS and Windows.
+
+- Authors: Starbudweiser & Gemini
+- License: MIT. © 2026 Starbudweiser. Provided as is, without warranty.
+- Collection: Part of the DESKTOP MAC TOOLKIT.
+- In-app details: see "About mVECTOR" in the application menu.
+
+## Fonctions principales
+
+- **Entrées multi-formats** : PNG, JPEG, WebP, TIFF, BMP, GIF, ICO, TGA, QOI, PSD, HEIC, PDF, presse-papiers et traitement par lot.
+- **Sélection et recadrage** : image entière, recadrage rectangulaire, lasso libre, baguette magique couleur (CIELAB ΔE), pipette, points d'isolation.
+- **Détourage et isolation** : suppression d'arrière-plan auto (CIELAB), logo / aplat, texte (seuillage adaptatif de Sauvola), gestionnaire local de modèles ONNX (BiRefNet Pro, SAM 2.1 Tiny, RMBG-2.0).
+- **Quatre moteurs de vectorisation en Rust** :
+  - **DeepCurve Pro** : quantification CIELAB, graphe planaire d'arêtes partagées sans interstices, détection de coins vifs et courbes de Bézier cubiques (Schneider).
+  - **VTracer Spline** : illustrations couleur denses (modes découpé et empilé).
+  - **Potrace N&B** : silhouettes monochromes, logos et typographie.
+  - **Trait central (CNC)** : squelettisation Zhang-Suen pour esquisses au trait, gravure et découpe laser.
+- **Exports vectoriels** : SVG optimisé, PDF 1.7 vectoriel, EPS 3.0, DXF (CAO/CNC).
+
+## Compilation (macOS / Windows)
+
+```bash
+cargo test --workspace
+cargo build -p mvector-app --release
+```
+
+Sur macOS : `./build_dev.sh` pour l'édition de test (`.dev`), `./build.sh` pour l'installation locale dans `~/Applications/Applications Personnelles`.
+
+## Support / Soutenir
+
+Si mVECTOR vous est utile, vous pouvez soutenir le projet sur [GitHub Sponsors](https://github.com/sponsors/starbudweiser).

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>mVECTOR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ==================== ÉCRAN 1 : ACCUEIL ==================== -->
+  <section class="view on" id="viewWelcome">
+    <header class="bar">
+      <div class="brand" id="brandHome"><span class="m">m</span>VECTOR</div>
+      <span class="pill-badge ok" id="accelBadge" style="margin-left:auto">CoreML</span>
+      <button class="btn pill sm" id="btnOpenBatchFromHome"><span data-i18n="bar.queue"></span> (<span id="homeQueueCount">0</span>)</button>
+      <button class="btn sm pill" id="btnOpenAboutHome" data-i18n="bar.about"></button>
+      <button class="btn icon" id="btnOpenSettingsHome" data-i18n-title="bar.settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
+      </button>
+    </header>
+    <div class="welcome-body">
+      <div class="drop-panel">
+        <div class="drop-zone" id="dropZone">
+          <div class="app-logo-lg">mV</div>
+          <h2 data-i18n="welcome.title"></h2>
+          <p data-i18n="welcome.sub"></p>
+          <div class="drop-actions">
+            <button class="btn pri" id="btnPickFile" data-i18n="welcome.open"></button>
+            <button class="btn" id="btnPasteHome" data-i18n="welcome.paste"></button>
+            <button class="btn" id="btnGoBatch" data-i18n="welcome.batch"></button>
+          </div>
+          <div class="fmt-chips">
+            <span>PNG</span><span>JPEG</span><span>WebP</span><span>TIFF</span><span>AVIF</span><span>HEIC</span><span>PSD</span><span>BMP</span><span>GIF</span><span>PDF</span>
+          </div>
+        </div>
+        <small style="color:var(--subtle)" data-i18n="welcome.privacy"></small>
+      </div>
+      <aside class="welcome-side">
+        <div>
+          <div class="sec-title">
+            <span data-i18n="welcome.recent"></span>
+            <button class="btn sm" id="btnClearRecent" style="height:22px;padding:0 8px;font-size:11px" data-i18n="welcome.clear"></button>
+          </div>
+          <div id="recentList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="ai-card">
+          <div class="sec-title" style="margin:0">
+            <span data-i18n="welcome.models"></span>
+            <span class="pill-badge ok" id="homeModelsBadge">0 / 3</span>
+          </div>
+          <div id="homeModelsList" style="display:flex;flex-direction:column;gap:6px"></div>
+          <button class="btn sm" id="btnManageModelsHome" style="margin-top:4px" data-i18n="welcome.manage_models"></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 2 : STUDIO ==================== -->
+  <section class="view" id="viewStudio">
+    <header class="bar">
+      <div class="brand" id="brandStudio"><span class="m">m</span>VECTOR</div>
+      <span class="pill-badge" id="studioFilePill" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">—</span>
+      <div class="seg" id="studioViewSeg" style="margin:0 auto">
+        <button data-v="split" class="on" data-i18n="view.split"></button>
+        <button data-v="vector" data-i18n="view.vector"></button>
+        <button data-v="wire" data-i18n="view.wire"></button>
+        <button data-v="source" data-i18n="view.source"></button>
+      </div>
+      <button class="btn icon" id="btnUndo" disabled data-i18n-title="bar.undo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="btn icon" id="btnRedo" disabled data-i18n-title="bar.redo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      </button>
+      <button class="btn" id="btnImportStudio" data-i18n="bar.import"></button>
+      <button class="btn pri" id="btnExportStudio" data-i18n="bar.export"></button>
+      <button class="btn icon" id="btnSettingsStudio" data-i18n-title="bar.settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
+      </button>
+    </header>
+
+    <div class="studio-body">
+      <aside class="rail" id="toolRail">
+        <button class="tool-btn" data-tool="pan" data-i18n-title="tool.pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
+        <button class="tool-btn on" data-tool="crop" data-i18n-title="tool.crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>
+        <button class="tool-btn" data-tool="lasso" data-i18n-title="tool.lasso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><circle cx="5" cy="18" r="2"/></svg></button>
+        <button class="tool-btn" data-tool="sam" data-i18n-title="tool.sam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg></button>
+        <button class="tool-btn" data-tool="wand" data-i18n-title="tool.wand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21 13 11"/><path d="m13 7 4 4"/><path d="m15 4-1 1"/><path d="m19 8-1 1"/></svg></button>
+        <button class="tool-btn" data-tool="eyedropper" data-i18n-title="tool.eyedropper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9"/></svg></button>
+        <div class="rail-sep"></div>
+        <button class="tool-btn" data-tool="text" data-i18n-title="tool.text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></button>
+        <button class="tool-btn" id="btnBatchStudio" style="margin-top:auto" data-i18n-title="batch.title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+          <span class="badge-dot" id="studioQueueDot" style="display:none">0</span>
+        </button>
+      </aside>
+
+      <main class="canvas-panel">
+        <div class="canvas-stage" id="canvasStage" data-view="split" style="--split:50%">
+          <div class="artboard" id="artboard">
+            <div class="layer layer-bitmap"><img id="sourceImg" alt=""></div>
+            <div class="layer layer-vector" id="vectorLayer"></div>
+            <div class="layer layer-wire" id="wireLayer"></div>
+            <svg class="overlay-svg" id="overlaySvg"></svg>
+            <span class="split-tag l" data-i18n="tag.bitmap"></span>
+            <span class="split-tag r" data-i18n="tag.vector"></span>
+            <div class="split-line" id="splitLine"><div class="split-knob">↔</div></div>
+          </div>
+        </div>
+        <div class="statusbar">
+          <div class="zoom-grp">
+            <button id="btnZoomOut">−</button>
+            <span id="zoomLabel">100 %</span>
+            <button id="btnZoomIn">+</button>
+            <button id="btnZoomFit" style="width:auto;padding:0 7px">1:1</button>
+          </div>
+          <span id="statusDim">—</span>
+          <span id="statusStats">—</span>
+          <span id="statusTime" style="margin-left:auto;color:var(--ok);font-weight:600"></span>
+        </div>
+      </main>
+
+      <aside class="inspector">
+        <div class="insp-scroll">
+          <div>
+            <div class="sec-title"><span data-i18n="auto.title"></span><span class="pill-badge acc" id="autoKindBadge">—</span></div>
+            <div class="card-in">
+              <div id="autoSummary" style="font-size:11.5px;color:var(--muted)">—</div>
+              <button class="btn sm" id="btnAutoOptimize" style="width:100%" data-i18n="auto.apply"></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title"><span data-i18n="redraw.title"></span><span class="pill-badge ok" data-i18n="redraw.badge"></span></div>
+            <div class="card-in">
+              <div class="seg" id="redrawPresetSeg" style="display:grid;grid-template-columns:repeat(3,1fr)">
+                <button data-p="logo" class="on" data-i18n="redraw.logo"></button>
+                <button data-p="text" data-i18n="redraw.text"></button>
+                <button data-p="illustration" data-i18n="redraw.illus"></button>
+              </div>
+              <input class="pill-input" id="redrawHint" type="text" data-i18n-placeholder="redraw.placeholder">
+              <div style="display:flex;gap:6px">
+                <button class="btn pri sm" id="btnAiRedraw" style="flex:1" data-i18n="redraw.run"></button>
+                <button class="btn sm" id="btnRestoreOrig" style="display:none" data-i18n="redraw.restore"></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title"><span data-i18n="insp.scope"></span><span class="pill-badge acc" id="scopeBadge">—</span></div>
+            <div class="card-in">
+              <div class="seg" id="scopeSeg" style="display:grid;grid-template-columns:repeat(3,1fr)">
+                <button data-s="all" class="on" data-i18n="insp.scope_all"></button>
+                <button data-s="crop" data-i18n="insp.scope_crop"></button>
+                <button data-s="item" data-i18n="insp.scope_item"></button>
+              </div>
+              <select class="pill-select" id="isolationSelect">
+                <option value="none" data-i18n="insp.iso_none"></option>
+                <option value="auto_bg" data-i18n="insp.iso_auto"></option>
+                <option value="bi_ref_net" data-i18n="insp.iso_birefnet"></option>
+                <option value="rmbg" data-i18n="insp.iso_rmbg"></option>
+                <option value="sam2" data-i18n="insp.iso_sam"></option>
+                <option value="logo_cielab" data-i18n="insp.iso_logo"></option>
+                <option value="text_sauvola" data-i18n="insp.iso_text"></option>
+                <option value="magic_wand" data-i18n="insp.iso_wand"></option>
+              </select>
+              <div class="row-sw">
+                <div><span data-i18n="insp.remove_bg"></span><small data-i18n="insp.remove_bg_sub"></small></div>
+                <button class="switch" id="swRemoveBg" type="button"></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title"><span data-i18n="insp.engine"></span><span>Rust</span></div>
+            <div id="engineList" style="display:flex;flex-direction:column;gap:6px">
+              <button class="eng-item on" data-eng="deep_curve"><span class="eng-ico" style="background:var(--indigo)">DC</span><div><b data-i18n="insp.eng_deepcurve"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_deepcurve_sub"></div></div></button>
+              <button class="eng-item" data-eng="v_tracer"><span class="eng-ico" style="background:var(--cyan)">VT</span><div><b data-i18n="insp.eng_vtracer"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_vtracer_sub"></div></div></button>
+              <button class="eng-item" data-eng="potrace"><span class="eng-ico" style="background:var(--peach)">PT</span><div><b data-i18n="insp.eng_potrace"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_potrace_sub"></div></div></button>
+              <button class="eng-item" data-eng="centerline"><span class="eng-ico" style="background:var(--purple)">CL</span><div><b data-i18n="insp.eng_centerline"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_centerline_sub"></div></div></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title"><span data-i18n="insp.palette"></span><span id="palCount">8</span></div>
+            <div class="card-in">
+              <div class="palette" id="paletteBar"></div>
+              <div class="range-row">
+                <div class="range-head"><span data-i18n="insp.colors"></span><b id="valColors">8</b></div>
+                <input type="range" id="rngColors" min="2" max="32" value="8">
+              </div>
+              <div class="range-row">
+                <div class="range-head"><span data-i18n="insp.tolerance"></span><b id="valTol">0.45 px</b></div>
+                <input type="range" id="rngTol" min="0.15" max="2.5" step="0.05" value="0.45">
+              </div>
+              <div class="range-row">
+                <div class="range-head"><span data-i18n="insp.corners"></span><b id="valCorners">75 %</b></div>
+                <input type="range" id="rngCorners" min="10" max="95" value="75">
+              </div>
+              <div class="range-row">
+                <div class="range-head"><span data-i18n="insp.speckle"></span><b id="valSpeckle">4 px²</b></div>
+                <input type="range" id="rngSpeckle" min="0" max="40" value="4">
+              </div>
+              <div class="row-sw">
+                <span data-i18n="insp.gapless"></span>
+                <button class="switch on" id="swGapless" type="button"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="insp-foot">
+          <button class="btn pri" id="btnVectorize" style="width:100%" data-i18n="insp.run"></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 3 : TRAITEMENT PAR LOT ==================== -->
+  <section class="view" id="viewBatch">
+    <header class="bar">
+      <div class="brand" id="brandBatch"><span class="m">m</span>VECTOR</div>
+      <span class="pill-badge acc" data-i18n="batch.title"></span>
+      <button class="btn" id="btnBatchBack" style="margin-left:auto" data-i18n="batch.back"></button>
+      <button class="btn" id="btnBatchAdd" data-i18n="batch.add"></button>
+      <button class="btn pri" id="btnBatchRun" data-i18n="batch.run_all"></button>
+    </header>
+    <div class="batch-body">
+      <div class="batch-list">
+        <div class="sec-title"><span data-i18n="batch.queue"></span><span id="batchCountLabel">0</span></div>
+        <div id="batchItems" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <aside class="welcome-side">
+        <div class="sec-title"><span data-i18n="batch.output"></span></div>
+        <div class="card-in">
+          <div id="batchDirLabel" style="font-size:12px;color:var(--acc-text);word-break:break-all">—</div>
+          <button class="btn sm" id="btnBatchPickDir" data-i18n="batch.choose_dir"></button>
+        </div>
+        <div class="ai-card">
+          <div style="font-size:12px;color:var(--muted)" data-i18n="batch.note"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== MODALE 4 : EXPORT AVANCÉ ==================== -->
+  <div class="modal-scrim" id="modalExport">
+    <div class="sheet">
+      <div>
+        <h2 data-i18n="export.title"></h2>
+        <p class="sheet-sub" id="exportSub">—</p>
+      </div>
+      <div class="fmt-grid" id="exportFmtGrid">
+        <button class="fmt-tile on" data-fmt="svg"><b>SVG</b><small>Illustrator, Figma, Web</small></button>
+        <button class="fmt-tile" data-fmt="pdf"><b>PDF</b><small>Vectoriel 1.7</small></button>
+        <button class="fmt-tile" data-fmt="eps"><b>EPS</b><small>PAO, Sérigraphie</small></button>
+        <button class="fmt-tile" data-fmt="dxf"><b>DXF</b><small>CAO, Laser, CNC</small></button>
+      </div>
+      <div class="form-grp">
+        <div class="form-line">
+          <div><b data-i18n="export.group"></b><div style="font-size:11.5px;color:var(--muted)" data-i18n="export.group_sub"></div></div>
+          <button class="switch on" id="swExpGroup" type="button"></button>
+        </div>
+        <div class="form-line">
+          <div><b data-i18n="export.precision"></b><div style="font-size:11.5px;color:var(--muted)" data-i18n="export.precision_sub"></div></div>
+          <div class="seg" id="expPrecSeg"><button data-p="1">1</button><button data-p="2" class="on">2</button><button data-p="3">3</button></div>
+        </div>
+        <div class="form-line">
+          <b data-i18n="export.unit"></b>
+          <div class="seg" id="expUnitSeg"><button data-u="px" class="on">px</button><button data-u="mm">mm</button><button data-u="pt">pt</button></div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn pill" id="btnCopySvg" data-i18n="export.copy_svg"></button>
+        <div style="display:flex;gap:8px">
+          <button class="btn pill" id="btnCloseExport" data-i18n="export.cancel"></button>
+          <button class="btn pri pill" id="btnSaveExport" data-i18n="export.save"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 5 : RÉGLAGES & MODÈLES IA ==================== -->
+  <div class="modal-scrim" id="modalSettings">
+    <div class="sheet compact">
+      <div class="settings-tabs">
+        <span class="brand" style="margin-right:8px"><span class="m">m</span>VECTOR</span>
+        <button class="s-tab on" data-stab="general" data-i18n="settings.general"></button>
+        <button class="s-tab" data-stab="models" data-i18n="settings.models"></button>
+        <button class="s-tab" data-stab="updates" data-i18n="settings.updates"></button>
+        <button class="btn sm pill" id="btnCloseSettings" style="margin-left:auto" data-i18n="settings.close"></button>
+      </div>
+      <div class="settings-body" id="settingsGeneral">
+        <div class="form-grp">
+          <div class="form-line">
+            <span data-i18n="settings.theme"></span>
+            <div class="seg" id="themeSeg">
+              <button data-th="clair" data-i18n="settings.theme_light"></button>
+              <button data-th="sombre" class="on" data-i18n="settings.theme_dark"></button>
+              <button data-th="auto" data-i18n="settings.theme_auto"></button>
+            </div>
+          </div>
+          <div class="form-line">
+            <span data-i18n="settings.lang"></span>
+            <select class="pill-select" id="langSelect" style="width:150px">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="it">Italiano</option>
+            </select>
+          </div>
+          <div class="form-line">
+            <span data-i18n="settings.accel"></span>
+            <span class="pill-badge ok" id="settingsAccelBadge">CoreML</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-body" id="settingsModels" style="display:none">
+        <div>
+          <div class="sec-title"><span data-i18n="redraw.api_title"></span></div>
+          <div class="form-grp">
+            <div class="form-line">
+              <div><b data-i18n="redraw.api_key"></b><div style="font-size:11px;color:var(--muted)" data-i18n="redraw.api_hint"></div></div>
+              <input class="pill-input" id="geminiKeyInput" type="password" placeholder="AIza…" style="width:210px">
+            </div>
+            <div class="form-line">
+              <span data-i18n="redraw.model"></span>
+              <select class="pill-select" id="geminiModelSelect" style="width:210px">
+                <option value="gemini-nano-banana-2.1">Nano Banana 2.1</option>
+                <option value="gemini-3-pro-image">Nano Banana Pro</option>
+                <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite</option>
+              </select>
+            </div>
+            <div class="form-line">
+              <span data-i18n="redraw.size"></span>
+              <div class="seg" id="geminiSizeSeg"><button data-sz="1K">1K</button><button data-sz="2K" class="on">2K</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grp" id="modelsTable"></div>
+      </div>
+      <div class="settings-body" id="settingsUpdates" style="display:none">
+        <div class="form-grp">
+          <div class="form-line">
+            <span data-i18n="upd.auto"></span>
+            <button class="switch on" id="swAutoUpd" type="button"></button>
+          </div>
+          <div class="form-line">
+            <span id="updVersionLabel" style="color:var(--muted)">Version 1.0.0</span>
+            <button class="btn sm pill" id="btnCheckUpd" data-i18n="upd.check"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 6 : À PROPOS (Socle 356 px) ==================== -->
+  <div class="modal-scrim" id="modalAbout">
+    <div class="sheet about">
+      <div class="app-logo-lg" style="width:84px;height:84px;border-radius:20px;font-size:34px">mV</div>
+      <div style="font-size:17px;font-weight:700"><span style="color:var(--brand)">m</span>VECTOR</div>
+      <div id="aboutVer" style="font-size:12px;color:var(--muted);margin-top:-6px">Version 1.0.0</div>
+      <p style="font-size:12px;max-width:300px" data-i18n="about.desc"></p>
+      <div style="font-size:12px;font-weight:700">Starbudweiser &amp; Gemini</div>
+      <p style="font-size:12px;color:var(--muted);max-width:300px" data-i18n="about.legal"></p>
+      <a id="aboutSupportLink" style="font-size:12px;color:var(--text);text-decoration:underline;cursor:pointer" data-i18n="about.support"></a>
+      <button class="btn sm pill" id="btnCloseAbout" style="margin-top:6px" data-i18n="settings.close"></button>
+    </div>
+  </div>
+
+  <!-- Overlay glisser-déposer réactif -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-overlay-card">
+      <div class="drop-overlay-ico">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h3 data-i18n="drop.title"></h3>
+      <p data-i18n="drop.sub"></p>
+    </div>
+  </div>
+
+  <!-- Barre de progression importation & traitement -->
+  <div class="progress-overlay" id="progressOverlay">
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-title" id="progressFile">—</span>
+        <span class="progress-pct" id="progressPct">0 %</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-stage" id="progressStage">…</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
