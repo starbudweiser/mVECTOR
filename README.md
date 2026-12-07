@@ -34,11 +34,9 @@ Sur macOS : `./build_dev.sh` pour l'édition de test (`.dev`), `./build.sh` pour
 
 ## Documentation
 
-- **Guide utilisateur (FR) :** [GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md) · [PDF](docs/mVECTOR_Guide_Utilisateur_FR.pdf)
-- **User Guide (EN) :** [USER_GUIDE_EN.md](docs/USER_GUIDE_EN.md) · [PDF](docs/mVECTOR_User_Guide_EN.pdf)
-- **Guía de usuario (ES) :** [GUIA_USUARIO_ES.md](docs/GUIA_USUARIO_ES.md) · [PDF](docs/mVECTOR_Guia_Usuario_ES.pdf)
-- **Guida utente (IT) :** [GUIDA_UTENTE_IT.md](docs/GUIDA_UTENTE_IT.md) · [PDF](docs/mVECTOR_Guida_Utente_IT.pdf)
-- **Documentation technique :** [DOCUMENTATION_TECHNIQUE.md](docs/DOCUMENTATION_TECHNIQUE.md) · [PDF](docs/mVECTOR_Documentation_Technique.pdf)
+- **Guide utilisateur / User Guide (FR / EN) :** [PDF éditorial](docs/mVECTOR-guide-FR-EN.pdf) · [FR (MD)](docs/GUIDE_UTILISATEUR.md) · [EN (MD)](docs/USER_GUIDE_EN.md)
+- **Guía de usuario / Guida utente (ES / IT) :** [PDF éditorial](docs/mVECTOR-guia-ES-IT.pdf) · [ES (MD)](docs/GUIA_USUARIO_ES.md) · [IT (MD)](docs/GUIDA_UTENTE_IT.md)
+- **Développement & Architecture (FR / EN) :** [PDF éditorial](docs/mVECTOR-developpement-FR-EN.pdf) · [Technique (MD)](docs/DOCUMENTATION_TECHNIQUE.md)
 
 ## Support / Soutenir
 
