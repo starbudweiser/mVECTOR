@@ -203,6 +203,17 @@ impl Default for VectorizeOptions {
     }
 }
 
+impl VectorizeOptions {
+    /// Les points sont saisis sur l'image entière ; l'isolation travaille sur la zone recadrée.
+    pub fn points_in_crop(&self) -> Vec<PromptPoint> {
+        let (dx, dy) = self.crop.map_or((0.0, 0.0), |c| (f64::from(c.x), f64::from(c.y)));
+        self.prompt_points
+            .iter()
+            .map(|p| PromptPoint { x: p.x - dx, y: p.y - dy, positive: p.positive })
+            .collect()
+    }
+}
+
 /// Exécute le pipeline complet : recadrage → lasso → isolation/détourage → pré-traitement → vectorisation.
 /// Un masque externe (issu de `mvector-ai` / ONNX) peut être fourni directement.
 pub fn process_image(
@@ -254,7 +265,7 @@ pub fn process_image(
                 segment::apply_alpha_mask(&mut working, &mask);
             }
             IsolationMode::MagicWand | IsolationMode::Sam2 => {
-                if let Some(pt) = opts.prompt_points.iter().find(|p| p.positive) {
+                if let Some(pt) = opts.points_in_crop().into_iter().find(|p| p.positive) {
                     let sx = (pt.x.round() as i64).clamp(0, working.width().saturating_sub(1) as i64) as u32;
                     let sy = (pt.y.round() as i64).clamp(0, working.height().saturating_sub(1) as i64) as u32;
                     let mask = segment::magic_wand_mask(&working, sx, sy, opts.magic_wand_tolerance, true);

@@ -43,6 +43,8 @@ struct VectorizeResponse {
     stats: VectorStats,
     palette: Vec<[u8; 4]>,
     estimated_bytes: usize,
+    /// Détourage IA demandé sans modèle installé : repli CIELAB appliqué.
+    model_missing: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -275,6 +277,24 @@ fn pick_color_at(x: u32, y: u32, state: State<'_, AppState>) -> Result<[u8; 4], 
     Ok(img.get_pixel(cx, cy).0)
 }
 
+/// Masque du modèle IA correspondant à l'isolation choisie, et indicateur « modèle absent ».
+fn ai_mask(img: &image::RgbaImage, options: &VectorizeOptions) -> Result<(Option<Vec<u8>>, bool), String> {
+    let kind = match options.isolation {
+        IsolationMode::BiRefNet => ModelKind::BiRefNet,
+        IsolationMode::Rmbg => ModelKind::Rmbg2,
+        IsolationMode::Sam2 => ModelKind::Sam2Tiny,
+        _ => return Ok((None, false)),
+    };
+    let cropped = match options.crop {
+        Some(c) => Some(mvector_core::preprocess::crop_image(img, c).map_err(|e| e.to_string())?),
+        None => None,
+    };
+    let mask = mvector_ai::compute_mask(cropped.as_ref().unwrap_or(img), kind, &options.points_in_crop())
+        .map_err(|e| e.to_string())?;
+    let missing = mask.is_none() && !kind.is_installed();
+    Ok((mask, missing))
+}
+
 #[tauri::command]
 async fn vectorize_current(
     app: AppHandle,
@@ -297,32 +317,9 @@ async fn vectorize_current(
     let app_bg = app.clone();
     let fname_bg = fname.clone();
 
-    let (doc, svg, wireframe_svg) = tokio::task::spawn_blocking(move || {
-        // Calcul de masque IA/détourage si sélectionné
-        let cropped_for_mask = if let Some(crop) = options.crop {
-            mvector_core::preprocess::crop_image(&img, crop).ok()
-        } else {
-            None
-        };
-        let target_for_mask = cropped_for_mask.as_ref().unwrap_or(&img);
+    let (doc, svg, wireframe_svg, model_missing) = tokio::task::spawn_blocking(move || {
         emit_progress(&app_bg, 38, "prog.segment", &fname_bg);
-        let ext_mask = if options.remove_background {
-            match options.isolation {
-                IsolationMode::BiRefNet => Some(mvector_ai::compute_mask(
-                    target_for_mask,
-                    ModelKind::BiRefNet,
-                    22.0,
-                )),
-                IsolationMode::Rmbg => Some(mvector_ai::compute_mask(
-                    target_for_mask,
-                    ModelKind::Rmbg2,
-                    22.0,
-                )),
-                _ => None,
-            }
-        } else {
-            None
-        };
+        let (ext_mask, model_missing) = ai_mask(&img, &options)?;
         emit_progress(&app_bg, 65, "prog.vectorize", &fname_bg);
         let doc = process_image(&img, &options, ext_mask.as_deref(), &accel)
             .map_err(|e| e.to_string())?;
@@ -336,7 +333,7 @@ async fn vectorize_current(
             options.crop,
         );
         let wireframe_svg = build_wireframe_svg(&doc, img.width() as f64, img.height() as f64, options.crop);
-        Ok::<_, String>((doc, svg, wireframe_svg))
+        Ok::<_, String>((doc, svg, wireframe_svg, model_missing))
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -354,6 +351,7 @@ async fn vectorize_current(
         stats,
         palette,
         estimated_bytes,
+        model_missing,
     })
 }
 
@@ -413,7 +411,10 @@ async fn run_batch(
                 let out_path = out_dir.join(format!("{stem}.{ext}"));
 
                 let res = match load_image_from_path(path) {
-                    Ok(loaded) => match process_image(&loaded.image, &options, None, &accel) {
+                    Ok(loaded) => match ai_mask(&loaded.image, &options).and_then(|(mask, _)| {
+                        process_image(&loaded.image, &options, mask.as_deref(), &accel)
+                            .map_err(|e| e.to_string())
+                    }) {
                         Ok(doc) => {
                             let bytes = match export_options.format {
                                 ExportFormat::Svg => export_svg(&doc, &export_options).into_bytes(),

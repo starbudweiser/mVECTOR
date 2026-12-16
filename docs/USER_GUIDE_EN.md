@@ -92,5 +92,5 @@ When a logo or text is small, blurry, or photographed on fabric or packaging, pi
 - **Batch processing**: queue multiple files, pick an output folder, and click **Vectorize all** (parallel multi-core execution; original files are never modified).
 - **Themes**: `Pastel dark` (default), `Light (sand)`, or `Auto`.
 - **Languages**: French, English, Spanish, Italian.
-- **Local ONNX models**: on-demand download of `BiRefNet Pro`, `SAM 2.1 Tiny`, and `RMBG-1.4 Quantized` (CoreML on macOS, DirectML on Windows).
+- **Local ONNX models**: on-demand download of `BiRefNet Pro`, `SAM 2.1 Tiny`, and `RMBG-1.4 Quantized` (runs on the CPU).
 - **Support**: MIT License. Support the project at https://github.com/sponsors/starbudweiser.

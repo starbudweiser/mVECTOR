@@ -21,7 +21,7 @@ mVECTOR/
 │   │   ├── src/export/mod.rs          # Exporteurs natifs SVG, PDF 1.7, EPS 3.0, DXF
 │   │   └── tests/                     # auto_benchmark.rs (20 cas) & real_world_bench.rs (12 cas)
 │   └── mvector-ai/                    # Gestionnaire ONNX local + Redessin IA Gemini
-│       ├── src/lib.rs                 # Catalogue, cache, téléchargement streaming, détection CoreML/DirectML
+│       ├── src/lib.rs                 # Catalogue, cache, téléchargement streaming, inférence ONNX Runtime (CPU)
 │       └── src/redraw.rs              # Client REST v1beta Gemini Interactions (Nano Banana)
 ├── src-tauri/                         # Hôte bureau Tauri v2
 │   ├── src/lib.rs                     # Commandes IPC async, progression temps réel, lot Rayon
@@ -83,7 +83,7 @@ Ces métriques sélectionnent l'un des six profils (`TransparentGraphic`, `LineA
 
 ## 3. Redessin IA et modèles locaux (`mvector-ai`)
 
-- **Catalogue ONNX local** (`dirs::data_local_dir()/mVECTOR/models`) : `BiRefNet Pro (FP16)` (384 Mo), `SAM 2.1 Tiny` (158 Mo), `RMBG-1.4 Quantifié` (44 Mo, dépôt public Hugging Face).
+- **Catalogue ONNX local** (`dirs::data_local_dir()/mVECTOR/models`) : `BiRefNet Pro (FP16)` (467 Mo), `SAM 2.1 Tiny` (74 Mo, 4 fichiers), `RMBG-1.4 Quantifié` (44 Mo, dépôt public Hugging Face).
 - **Redessin IA Haute Définition (`redraw.rs`)** : appel REST direct vers `POST https://generativelanguage.googleapis.com/v1beta/interactions` (modèles `gemini-nano-banana-2.1`, `gemini-3-pro-image`, `gemini-3.1-flash-lite-image`, `response_modalities: ["image"]`, `image_size: "1K" | "2K"`). Clé lue depuis les réglages locaux ou `GEMINI_API_KEY`.
 
 ## 4. Commandes IPC Tauri v2 (`src-tauri/src/lib.rs`)

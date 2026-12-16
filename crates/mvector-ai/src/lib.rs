@@ -1,10 +1,12 @@
 //! Gestionnaire de modèles locaux ONNX (BiRefNet Pro, SAM 2.1 Tiny, RMBG-2.0) et accélération matérielle.
 
+mod infer;
 pub mod redraw;
 
 use image::RgbaImage;
-use mvector_core::segment;
+use mvector_core::PromptPoint;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use thiserror::Error;
 
@@ -18,6 +20,10 @@ pub enum AiError {
     UnknownModel(String),
     #[error("{0}")]
     Api(String),
+    #[error("Erreur du modèle IA : {0}")]
+    Inference(String),
+    #[error("Fichier modèle corrompu : {0}")]
+    Checksum(String),
 }
 
 pub type AiResult<T> = Result<T, AiError>;
@@ -30,16 +36,65 @@ pub enum ModelKind {
     Rmbg2,
 }
 
+pub(crate) struct ModelFile {
+    pub name: &'static str,
+    url: &'static str,
+    size: u64,
+    sha256: &'static str,
+}
+
+macro_rules! sam {
+    ($name:literal, $size:literal, $sha:literal) => {
+        ModelFile {
+            name: $name,
+            url: concat!("https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/", $name),
+            size: $size,
+            sha256: $sha,
+        }
+    };
+}
+
+impl ModelKind {
+    pub(crate) fn files(self) -> &'static [ModelFile] {
+        match self {
+            ModelKind::BiRefNet => &[ModelFile {
+                name: "birefnet_fp16.onnx",
+                url: "https://huggingface.co/onnx-community/BiRefNet-ONNX/resolve/main/onnx/model_fp16.onnx",
+                size: 489_666_272,
+                sha256: "3654c741eb80bd926ada8fed1713b506ccf8d30eb1f6487e87eb9f234f33df09",
+            }],
+            ModelKind::Rmbg2 => &[ModelFile {
+                name: "rmbg14_quant.onnx",
+                url: "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx",
+                size: 44_403_226,
+                sha256: "a6648479275dfd0ede0f3a8abc20aa5c437b394681b05e5af6d268250aaf40f3",
+            }],
+            // Encodeur puis décodeur ; les .onnx référencent leurs .onnx_data par ce nom.
+            ModelKind::Sam2Tiny => &[
+                sam!("vision_encoder_fp16.onnx", 314_925, "7773e79d589dada8e1e630cc7eb18b17b2c5b4faeb1eaab5ebf9df618ecbd50a"),
+                sam!("vision_encoder_fp16.onnx_data", 67_005_504, "a4dd3759e9b6a476d991fb3493787992e78777e51462695e1bede71ae258103e"),
+                sam!("prompt_encoder_mask_decoder_fp16.onnx", 229_799, "00ac7200451f246e8307aa1a1648113f47dc45625738406403a0e6b86c69fc55"),
+                sam!("prompt_encoder_mask_decoder_fp16.onnx_data", 10_454_016, "027b457a53f5bd76bb401c59555448451d04b4eab6d2f6a6758406b40133ee2c"),
+            ],
+        }
+    }
+
+    pub fn is_installed(self) -> bool {
+        let dir = models_dir();
+        self.files()
+            .iter()
+            .all(|f| std::fs::metadata(dir.join(f.name)).is_ok_and(|m| m.len() == f.size))
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelInfo {
     pub id: String,
     pub kind: ModelKind,
     pub name: String,
-    pub filename: String,
     pub size_mb: u32,
     pub installed: bool,
     pub local_size_bytes: u64,
-    pub download_url: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -55,71 +110,33 @@ pub fn models_dir() -> PathBuf {
     base.join("mVECTOR").join("models")
 }
 
+/// Matériel réellement utilisé par l'inférence (ONNX Runtime sur processeur).
 pub fn detect_accelerator() -> String {
-    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-    {
-        return "CoreML · Apple Silicon".to_string();
-    }
-    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
-    {
-        return "CoreML · Mac Intel".to_string();
-    }
-    #[cfg(target_os = "windows")]
-    {
-        return "DirectML · Windows GPU".to_string();
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        "CPU multi-cœur".to_string()
+    "CPU multi-cœur".to_string()
+}
+
+fn model_info(id: &str, kind: ModelKind, name: &str) -> ModelInfo {
+    let dir = models_dir();
+    let files = kind.files();
+    ModelInfo {
+        id: id.to_string(),
+        kind,
+        name: name.to_string(),
+        size_mb: (files.iter().map(|f| f.size).sum::<u64>() / 1_048_576) as u32,
+        installed: kind.is_installed(),
+        local_size_bytes: files
+            .iter()
+            .map(|f| std::fs::metadata(dir.join(f.name)).map(|m| m.len()).unwrap_or(0))
+            .sum(),
     }
 }
 
 pub fn catalog() -> Vec<ModelInfo> {
-    let dir = models_dir();
-    let entries = [
-        (
-            "birefnet",
-            ModelKind::BiRefNet,
-            "BiRefNet Pro (FP16)",
-            "birefnet_fp16.onnx",
-            384,
-            "https://huggingface.co/onnx-community/BiRefNet-ONNX/resolve/main/onnx/model_fp16.onnx",
-        ),
-        (
-            "sam2_tiny",
-            ModelKind::Sam2Tiny,
-            "SAM 2.1 Tiny (ONNX)",
-            "sam2_1_hiera_tiny.onnx",
-            158,
-            "https://huggingface.co/onnx-community/sam2.1-hiera-tiny-ONNX/resolve/main/onnx/vision_encoder_fp16.onnx",
-        ),
-        (
-            "rmbg2",
-            ModelKind::Rmbg2,
-            "RMBG-1.4 Quantifié",
-            "rmbg14_quant.onnx",
-            44,
-            "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx",
-        ),
-    ];
-
-    entries
-        .into_iter()
-        .map(|(id, kind, name, filename, size_mb, url)| {
-            let p = dir.join(filename);
-            let local_size_bytes = std::fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
-            ModelInfo {
-                id: id.to_string(),
-                kind,
-                name: name.to_string(),
-                filename: filename.to_string(),
-                size_mb,
-                installed: local_size_bytes > 1024,
-                local_size_bytes,
-                download_url: url.to_string(),
-            }
-        })
-        .collect()
+    vec![
+        model_info("birefnet", ModelKind::BiRefNet, "BiRefNet Pro (FP16)"),
+        model_info("sam2_tiny", ModelKind::Sam2Tiny, "SAM 2.1 Tiny (ONNX)"),
+        model_info("rmbg2", ModelKind::Rmbg2, "RMBG-1.4 Quantifié"),
+    ]
 }
 
 pub fn get_ai_status() -> AiStatus {
@@ -138,56 +155,67 @@ pub async fn download_model<F>(model_id: &str, mut on_progress: F) -> AiResult<M
 where
     F: FnMut(u64, u64),
 {
-    let mut info = catalog()
-        .into_iter()
-        .find(|m| m.id == model_id)
-        .ok_or_else(|| AiError::UnknownModel(model_id.to_string()))?;
-
+    use tokio::io::AsyncWriteExt;
+    let info = find(model_id)?;
     let dir = models_dir();
     tokio::fs::create_dir_all(&dir).await?;
-    let dest = dir.join(&info.filename);
-    let tmp = dir.join(format!("{}.part", info.filename));
-
     let client = reqwest::Client::builder()
         .user_agent("mVECTOR/1.0")
         .build()?;
-    let mut resp = client.get(&info.download_url).send().await?.error_for_status()?;
-    let total = resp.content_length().unwrap_or((info.size_mb as u64) * 1024 * 1024);
-
-    let mut file = tokio::fs::File::create(&tmp).await?;
+    let total: u64 = info.kind.files().iter().map(|f| f.size).sum();
     let mut downloaded = 0u64;
-    use tokio::io::AsyncWriteExt;
-    while let Some(chunk) = resp.chunk().await? {
-        file.write_all(&chunk).await?;
-        downloaded += chunk.len() as u64;
-        on_progress(downloaded, total);
-    }
-    file.flush().await?;
-    drop(file);
 
-    tokio::fs::rename(&tmp, &dest).await?;
-    info.installed = true;
-    info.local_size_bytes = downloaded;
-    Ok(info)
+    for f in info.kind.files() {
+        let tmp = dir.join(format!("{}.part", f.name));
+        let mut resp = client.get(f.url).send().await?.error_for_status()?;
+        let mut file = tokio::fs::File::create(&tmp).await?;
+        let mut hash = Sha256::new();
+        while let Some(chunk) = resp.chunk().await? {
+            file.write_all(&chunk).await?;
+            hash.update(&chunk);
+            downloaded += chunk.len() as u64;
+            on_progress(downloaded, total);
+        }
+        file.flush().await?;
+        drop(file);
+        let got: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
+        if got != f.sha256 {
+            tokio::fs::remove_file(&tmp).await?;
+            return Err(AiError::Checksum(f.name.to_string()));
+        }
+        tokio::fs::rename(&tmp, dir.join(f.name)).await?;
+    }
+    find(model_id)
+}
+
+fn find(model_id: &str) -> AiResult<ModelInfo> {
+    catalog()
+        .into_iter()
+        .find(|m| m.id == model_id)
+        .ok_or_else(|| AiError::UnknownModel(model_id.to_string()))
 }
 
 pub fn remove_model(model_id: &str) -> AiResult<()> {
-    let info = catalog()
-        .into_iter()
-        .find(|m| m.id == model_id)
-        .ok_or_else(|| AiError::UnknownModel(model_id.to_string()))?;
-    let path = models_dir().join(&info.filename);
-    if path.exists() {
-        std::fs::remove_file(path)?;
+    let info = find(model_id)?;
+    infer::unload();
+    let mut names: Vec<&str> = info.kind.files().iter().map(|f| f.name).collect();
+    if info.kind == ModelKind::Sam2Tiny {
+        names.push("sam2_1_hiera_tiny.onnx"); // fichier incomplet des versions précédentes
+    }
+    for name in names {
+        let path = models_dir().join(name);
+        if path.exists() {
+            std::fs::remove_file(path)?;
+        }
     }
     Ok(())
 }
 
-/// Calcule un masque de détourage/isolation (utilise le modèle ONNX si présent, sinon repli CIELAB haute précision).
-pub fn compute_mask(img: &RgbaImage, kind: ModelKind, tolerance_de: f32) -> Vec<u8> {
-    match kind {
-        ModelKind::BiRefNet => segment::remove_background_auto(img, tolerance_de),
-        ModelKind::Rmbg2 => segment::remove_background_auto(img, tolerance_de * 1.1),
-        ModelKind::Sam2Tiny => segment::isolate_logo_cielab(img, tolerance_de),
+/// Masque de détourage calculé par le modèle. `None` si le modèle n'est pas installé
+/// (ou si SAM n'a reçu aucun point) : le pipeline applique alors son repli CIELAB.
+pub fn compute_mask(img: &RgbaImage, kind: ModelKind, points: &[PromptPoint]) -> AiResult<Option<Vec<u8>>> {
+    if !kind.is_installed() || (kind == ModelKind::Sam2Tiny && !points.iter().any(|p| p.positive)) {
+        return Ok(None);
     }
+    infer::run(img, kind, points).map(Some)
 }

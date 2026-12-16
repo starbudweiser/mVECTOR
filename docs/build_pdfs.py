@@ -1101,7 +1101,7 @@ def build_dev_doc(icon_uri: str) -> str:
         <div class="cards-2x2">
           <div class="card"><div class="card-t">Moteur</div><div class="card-b">Rust 2024, Rayon, CIELAB D65, sans service cloud requis.</div></div>
           <div class="card"><div class="card-t">Interface</div><div class="card-b">Tauri v2, HTML/CSS/JS statique, 4 langues, 2 thèmes.</div></div>
-          <div class="card"><div class="card-t">IA optionnelle</div><div class="card-b">ONNX local (CoreML / DirectML) et Gemini Interactions API.</div></div>
+          <div class="card"><div class="card-t">IA optionnelle</div><div class="card-b">ONNX local et Gemini Interactions API.</div></div>
           <div class="card"><div class="card-t">Exports</div><div class="card-b">SVG 1.1, PDF 1.7, EPS 3.0 et DXF R12 générés en natif.</div></div>
         </div>
         """,
@@ -1112,7 +1112,7 @@ def build_dev_doc(icon_uri: str) -> str:
         <div class="cards-2x2">
           <div class="card"><div class="card-t">Engine</div><div class="card-b">Rust 2024, Rayon, CIELAB D65, no cloud service required.</div></div>
           <div class="card"><div class="card-t">Interface</div><div class="card-b">Tauri v2, static HTML/CSS/JS, 4 languages, 2 themes.</div></div>
-          <div class="card"><div class="card-t">Optional AI</div><div class="card-b">Local ONNX (CoreML / DirectML) and Gemini Interactions API.</div></div>
+          <div class="card"><div class="card-t">Optional AI</div><div class="card-b">Local ONNX and Gemini Interactions API.</div></div>
           <div class="card"><div class="card-t">Exports</div><div class="card-b">Native SVG 1.1, PDF 1.7, EPS 3.0 and DXF R12 writers.</div></div>
         </div>
         """,
@@ -1462,7 +1462,7 @@ VectorizeOptions {
           <li>Traitement par lots (dossier complet vers SVG ou PDF en un clic).</li>
           <li>Éditeur direct de nœuds et de poignées Bézier dans le Studio.</li>
           <li>Export de calques nommés par couleur pour Illustrator, Affinity et Figma.</li>
-          <li>Support natif Windows signé (installeur MSIX / NSIS avec DirectML).</li>
+          <li>Support natif Windows signé (installeur MSIX / NSIS).</li>
         </ul>
         <div class="toolkit-row">
           <img class="toolkit-icon" src="{icon_uri}" alt="mVECTOR"/>
@@ -1480,7 +1480,7 @@ VectorizeOptions {
           <li>Batch processing (convert an entire folder to SVG or PDF in one click).</li>
           <li>Direct Bézier node and tangent handle editor inside the Studio.</li>
           <li>Named color layers export for Illustrator, Affinity and Figma.</li>
-          <li>Signed Windows build (MSIX / NSIS installer with DirectML acceleration).</li>
+          <li>Signed Windows build (MSIX / NSIS installer).</li>
         </ul>
         <div class="toolkit-row">
           <img class="toolkit-icon" src="{icon_uri}" alt="mVECTOR"/>
@@ -1745,7 +1745,7 @@ def build_guide_fr_en(icon_uri: str) -> str:
           <div class="step-row"><div class="step-num">3</div><div class="step-txt">L'image reconstruite remplace la source dans l'historique (annulable avec <code>⌘Z</code>) et se vectorise aussitôt avec des bords nets.</div></div>
         </div>
         <h2 class="sec-h2">Modèles ONNX locaux</h2>
-        <p>Dans <strong>Réglages → Modèles IA locaux</strong>, téléchargez <code>RMBG-1.4</code> (44 Mo), <code>BiRefNet Pro</code> ou <code>SAM 2.1 Tiny</code> pour détourer des sujets photographiques hors ligne avec accélération CoreML.</p>
+        <p>Dans <strong>Réglages → Modèles IA locaux</strong>, téléchargez <code>RMBG-1.4</code> (44 Mo), <code>BiRefNet Pro</code> ou <code>SAM 2.1 Tiny</code> pour détourer des sujets photographiques hors ligne, sur le processeur.</p>
         """,
         body_b="""
         <h2 class="sec-h2">AI Redraw (Gemini)</h2>
@@ -1755,7 +1755,7 @@ def build_guide_fr_en(icon_uri: str) -> str:
           <div class="step-row"><div class="step-num">3</div><div class="step-txt">The rebuilt image enters the undo stack (reversible with <code>⌘Z</code>) and vectorizes immediately with crisp edges.</div></div>
         </div>
         <h2 class="sec-h2">Local ONNX models</h2>
-        <p>In <strong>Settings → Local AI Models</strong>, download <code>RMBG-1.4</code> (44 MB), <code>BiRefNet Pro</code> or <code>SAM 2.1 Tiny</code> for offline photographic cutouts with CoreML acceleration.</p>
+        <p>In <strong>Settings → Local AI Models</strong>, download <code>RMBG-1.4</code> (44 MB), <code>BiRefNet Pro</code> or <code>SAM 2.1 Tiny</code> for offline photographic cutouts, computed on the CPU.</p>
         """,
         page_num=12,
     ))

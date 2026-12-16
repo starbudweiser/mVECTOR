@@ -107,7 +107,7 @@ Lorsqu'un logo ou un texte est petit, flou ou photographié sur un support (vêt
 
 - **Thème** : `Sombre pastel` (par défaut), `Clair (sable)` ou `Auto` (suit le système).
 - **Langues** : français, anglais, espagnol, italien (détection automatique au premier lancement).
-- **Modèles ONNX locaux** : téléchargement et suppression à la demande de `BiRefNet Pro`, `SAM 2.1 Tiny` et `RMBG-1.4 Quantifié` (accélération CoreML sur Mac, DirectML sur Windows).
+- **Modèles ONNX locaux** : téléchargement et suppression à la demande de `BiRefNet Pro`, `SAM 2.1 Tiny` et `RMBG-1.4 Quantifié` (calcul sur le processeur).
 - **Mises à jour** : vérification des versions signées publiées sur GitHub Releases dans **Réglages > Mises à jour**.
 
 ## 9. Support

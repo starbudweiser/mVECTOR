@@ -336,6 +336,7 @@ async function runVectorize(recordHistory = true) {
 
   try {
     const res = await invoke("vectorize_current", { options: req });
+    if (res.model_missing) showToast(t(state.lang, "toast.model_missing"), true);
     $("vectorLayer").innerHTML = res.svg;
     $("wireLayer").innerHTML = res.wireframe_svg;
     state.palette = res.palette.length ? res.palette : state.palette;
@@ -438,7 +439,7 @@ async function refreshAiStatus() {
       .map(
         (m, i) => `<div class="model-row">
         <span class="model-ico" style="background:${colors[i % colors.length]}">${m.id.slice(0, 2).toUpperCase()}</span>
-        <div style="flex:1"><b>${m.name}</b><div style="font-size:11.5px;color:var(--muted)">${m.size_mb} Mo · ${m.filename}</div></div>
+        <div style="flex:1"><b>${m.name}</b><div style="font-size:11.5px;color:var(--muted)">${m.size_mb} Mo</div></div>
         ${
           m.installed
             ? `<button class="btn sm pill" data-del-model="${m.id}">${t(state.lang, "settings.remove")}</button>`
@@ -738,7 +739,10 @@ function setupEvents() {
       drawing = true;
       state.lasso = [pt];
     } else if (state.tool === "sam" || state.tool === "wand") {
-      state.promptPoints = [{ x: pt.x, y: pt.y, positive: e.button !== 2 }];
+      const point = { x: pt.x, y: pt.y, positive: e.button !== 2 && !e.altKey };
+      // SAM : Maj ajoute une zone, clic droit ou ⌥ en retire ; un clic simple recommence
+      const extend = state.tool === "sam" && (e.shiftKey || !point.positive);
+      state.promptPoints = extend ? [...state.promptPoints, point] : [point];
       state.options.isolation = state.tool === "sam" ? "sam2" : "magic_wand";
       $("isolationSelect").value = state.options.isolation;
       renderOverlay();
@@ -747,6 +751,9 @@ function setupEvents() {
       const c = await invoke("pick_color_at", { x: Math.round(pt.x), y: Math.round(pt.y) });
       showToast(rgbaHex(c));
     }
+  };
+  $("artboard").oncontextmenu = (e) => {
+    if (state.tool === "sam") e.preventDefault();
   };
   $("artboard").onpointermove = (e) => {
     if (!drawing || !state.meta) return;

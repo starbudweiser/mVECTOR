@@ -15,7 +15,7 @@ mVECTOR converts bitmap images (PNG, JPEG, WebP, TIFF, BMP, GIF, ICO, TGA, QOI, 
 
 - **Entrées multi-formats** : PNG, JPEG, WebP, TIFF, BMP, GIF, ICO, TGA, QOI, PSD, HEIC, PDF, presse-papiers et traitement par lot.
 - **Sélection et recadrage** : image entière, recadrage rectangulaire, lasso libre, baguette magique couleur (CIELAB ΔE), pipette, points d'isolation.
-- **Détourage et isolation** : suppression d'arrière-plan auto (CIELAB), logo / aplat, texte (seuillage adaptatif de Sauvola), gestionnaire local de modèles ONNX (BiRefNet Pro, SAM 2.1 Tiny, RMBG-2.0).
+- **Détourage et isolation** : suppression d'arrière-plan auto (CIELAB), logo / aplat, texte (seuillage adaptatif de Sauvola), modèles ONNX exécutés en local, à télécharger dans les réglages (BiRefNet Pro, SAM 2.1 Tiny, RMBG-1.4, ce dernier réservé à un usage non commercial).
 - **Quatre moteurs de vectorisation en Rust** :
   - **DeepCurve Pro** : quantification CIELAB, graphe planaire d'arêtes partagées sans interstices, détection de coins vifs et courbes de Bézier cubiques (Schneider).
   - **VTracer Spline** : illustrations couleur denses (modes découpé et empilé).
