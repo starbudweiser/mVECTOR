@@ -14,3 +14,4 @@ Architecture : [ARCHITECTURE.md](ARCHITECTURE.md)
 - [x] **Étape 4** : Application bureau **Tauri v2** (`src-tauri/` + `ui/`) — copie conforme Flat Round · Pastel (6 écrans, Sombre pastel / Clair pastel / Auto, 4 langues `fr`/`en`/`es`/`it` vérifiées, 102 clés)
 - [x] **Étape 5** : Tests workspace, build `.dev` signé (`fr.stephan.mvector.dev`), essai de lancement silencieux validé
 - [x] **Étape 6** : Build local production signé Developer ID installé dans `~/Applications/Applications Personnelles/mVECTOR.app`
+- [x] Réglages à barre latérale (maquette A, `maquettes/reglages.html`) : police très lisible, taille du texte, taille de l'interface (⌥+ / ⌥− / ⌥0), mise à jour automatique signée (à éprouver avec la prochaine release)

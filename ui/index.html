@@ -43,7 +43,7 @@
         <div>
           <div class="sec-title">
             <span data-i18n="welcome.recent"></span>
-            <button class="btn sm" id="btnClearRecent" style="height:22px;padding:0 8px;font-size:11px" data-i18n="welcome.clear"></button>
+            <button class="btn sm" id="btnClearRecent" style="height:22px;padding:0 8px;font-size:calc(11px * var(--ts,1))" data-i18n="welcome.clear"></button>
           </div>
           <div id="recentList" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
@@ -129,7 +129,7 @@
           <div>
             <div class="sec-title"><span data-i18n="auto.title"></span><span class="pill-badge acc" id="autoKindBadge">—</span></div>
             <div class="card-in">
-              <div id="autoSummary" style="font-size:11.5px;color:var(--muted)">—</div>
+              <div id="autoSummary" style="font-size:calc(11.5px * var(--ts,1));color:var(--muted)">—</div>
               <button class="btn sm" id="btnAutoOptimize" style="width:100%" data-i18n="auto.apply"></button>
             </div>
           </div>
@@ -178,10 +178,10 @@
           <div>
             <div class="sec-title"><span data-i18n="insp.engine"></span><span>Rust</span></div>
             <div id="engineList" style="display:flex;flex-direction:column;gap:6px">
-              <button class="eng-item on" data-eng="deep_curve"><span class="eng-ico" style="background:var(--indigo)">DC</span><div><b data-i18n="insp.eng_deepcurve"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_deepcurve_sub"></div></div></button>
-              <button class="eng-item" data-eng="v_tracer"><span class="eng-ico" style="background:var(--cyan)">VT</span><div><b data-i18n="insp.eng_vtracer"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_vtracer_sub"></div></div></button>
-              <button class="eng-item" data-eng="potrace"><span class="eng-ico" style="background:var(--peach)">PT</span><div><b data-i18n="insp.eng_potrace"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_potrace_sub"></div></div></button>
-              <button class="eng-item" data-eng="centerline"><span class="eng-ico" style="background:var(--purple)">CL</span><div><b data-i18n="insp.eng_centerline"></b><div style="font-size:11px;color:var(--muted)" data-i18n="insp.eng_centerline_sub"></div></div></button>
+              <button class="eng-item on" data-eng="deep_curve"><span class="eng-ico" style="background:var(--indigo)">DC</span><div><b data-i18n="insp.eng_deepcurve"></b><div style="font-size:calc(11px * var(--ts,1));color:var(--muted)" data-i18n="insp.eng_deepcurve_sub"></div></div></button>
+              <button class="eng-item" data-eng="v_tracer"><span class="eng-ico" style="background:var(--cyan)">VT</span><div><b data-i18n="insp.eng_vtracer"></b><div style="font-size:calc(11px * var(--ts,1));color:var(--muted)" data-i18n="insp.eng_vtracer_sub"></div></div></button>
+              <button class="eng-item" data-eng="potrace"><span class="eng-ico" style="background:var(--peach)">PT</span><div><b data-i18n="insp.eng_potrace"></b><div style="font-size:calc(11px * var(--ts,1));color:var(--muted)" data-i18n="insp.eng_potrace_sub"></div></div></button>
+              <button class="eng-item" data-eng="centerline"><span class="eng-ico" style="background:var(--purple)">CL</span><div><b data-i18n="insp.eng_centerline"></b><div style="font-size:calc(11px * var(--ts,1));color:var(--muted)" data-i18n="insp.eng_centerline_sub"></div></div></button>
             </div>
           </div>
 
@@ -236,11 +236,11 @@
       <aside class="welcome-side">
         <div class="sec-title"><span data-i18n="batch.output"></span></div>
         <div class="card-in">
-          <div id="batchDirLabel" style="font-size:12px;color:var(--acc-text);word-break:break-all">—</div>
+          <div id="batchDirLabel" style="font-size:calc(12px * var(--ts,1));color:var(--acc-text);word-break:break-all">—</div>
           <button class="btn sm" id="btnBatchPickDir" data-i18n="batch.choose_dir"></button>
         </div>
         <div class="ai-card">
-          <div style="font-size:12px;color:var(--muted)" data-i18n="batch.note"></div>
+          <div style="font-size:calc(12px * var(--ts,1));color:var(--muted)" data-i18n="batch.note"></div>
         </div>
       </aside>
     </div>
@@ -261,11 +261,11 @@
       </div>
       <div class="form-grp">
         <div class="form-line">
-          <div><b data-i18n="export.group"></b><div style="font-size:11.5px;color:var(--muted)" data-i18n="export.group_sub"></div></div>
+          <div><b data-i18n="export.group"></b><div style="font-size:calc(11.5px * var(--ts,1));color:var(--muted)" data-i18n="export.group_sub"></div></div>
           <button class="switch on" id="swExpGroup" type="button"></button>
         </div>
         <div class="form-line">
-          <div><b data-i18n="export.precision"></b><div style="font-size:11.5px;color:var(--muted)" data-i18n="export.precision_sub"></div></div>
+          <div><b data-i18n="export.precision"></b><div style="font-size:calc(11.5px * var(--ts,1));color:var(--muted)" data-i18n="export.precision_sub"></div></div>
           <div class="seg" id="expPrecSeg"><button data-p="1">1</button><button data-p="2" class="on">2</button><button data-p="3">3</button></div>
         </div>
         <div class="form-line">
@@ -285,13 +285,18 @@
 
   <!-- ==================== MODALE 5 : RÉGLAGES & MODÈLES IA ==================== -->
   <div class="modal-scrim" id="modalSettings">
-    <div class="sheet compact">
-      <div class="settings-tabs">
-        <span class="brand" style="margin-right:8px"><span class="m">m</span>VECTOR</span>
+    <div class="sheet compact settings">
+      <nav class="settings-side">
+        <span class="brand"><span class="m">m</span>VECTOR</span>
         <button class="s-tab on" data-stab="general" data-i18n="settings.general"></button>
         <button class="s-tab" data-stab="models" data-i18n="settings.models"></button>
+        <button class="s-tab" data-stab="redraw" data-i18n="settings.redraw"></button>
         <button class="s-tab" data-stab="updates" data-i18n="settings.updates"></button>
-        <button class="btn sm pill" id="btnCloseSettings" style="margin-left:auto" data-i18n="settings.close"></button>
+      </nav>
+      <div class="settings-main">
+      <div class="settings-head">
+        <h2 id="settingsTitle"></h2>
+        <button class="btn sm pill" id="btnCloseSettings" data-i18n="settings.close"></button>
       </div>
       <div class="settings-body" id="settingsGeneral">
         <div class="form-grp">
@@ -317,13 +322,41 @@
             <span class="pill-badge ok" id="settingsAccelBadge">CPU</span>
           </div>
         </div>
+        <div>
+          <div class="sec-title"><span data-i18n="settings.legibility"></span></div>
+          <div class="form-grp">
+            <div class="form-line">
+              <div><span data-i18n="settings.readable_font"></span><small>Atkinson Hyperlegible Next</small></div>
+              <button class="switch" id="swReadable" type="button"></button>
+            </div>
+            <div class="form-line"><span data-i18n="settings.text_size"></span><div class="seg" id="textSizeSeg"><button data-v="100">100 %</button><button data-v="115">115 %</button><button data-v="130">130 %</button><button data-v="150">150 %</button></div></div>
+            <div class="form-line">
+              <div><span data-i18n="settings.ui_size"></span><small>⌥+ / ⌥− / ⌥0</small></div>
+              <div class="seg" id="uiSizeSeg"><button data-v="90">90 %</button><button data-v="100">100 %</button><button data-v="125">125 %</button><button data-v="150">150 %</button></div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="settings-body" id="settingsModels" style="display:none">
+        <div class="form-grp">
+          <div class="form-line">
+            <div style="flex:1;min-width:0">
+              <span data-i18n="settings.folder"></span>
+              <div id="modelsFolder" style="font-size:calc(11.5px * var(--ts,1));overflow-wrap:anywhere"></div>
+              <div id="modelsFolderHint" style="font-size:calc(11.5px * var(--ts,1));color:var(--muted)"></div>
+            </div>
+            <button class="btn sm pill" id="btnResetModelsFolder" data-i18n="settings.folder_auto"></button>
+            <button class="btn sm pill" id="btnPickModelsFolder" data-i18n="settings.folder_pick"></button>
+          </div>
+        </div>
+        <div class="form-grp" id="modelsTable"></div>
+      </div>
+      <div class="settings-body" id="settingsRedraw" style="display:none">
         <div>
           <div class="sec-title"><span data-i18n="redraw.api_title"></span></div>
           <div class="form-grp">
             <div class="form-line">
-              <div><b data-i18n="redraw.api_key"></b><div style="font-size:11px;color:var(--muted)" data-i18n="redraw.api_hint"></div></div>
+              <div><b data-i18n="redraw.api_key"></b><div style="font-size:calc(11px * var(--ts,1));color:var(--muted)" data-i18n="redraw.api_hint"></div></div>
               <input class="pill-input" id="geminiKeyInput" type="password" placeholder="AIza…" style="width:210px">
             </div>
             <div class="form-line">
@@ -340,18 +373,6 @@
             </div>
           </div>
         </div>
-        <div class="form-grp">
-          <div class="form-line">
-            <div style="flex:1;min-width:0">
-              <span data-i18n="settings.folder"></span>
-              <div id="modelsFolder" style="font-size:11.5px;overflow-wrap:anywhere"></div>
-              <div id="modelsFolderHint" style="font-size:11.5px;color:var(--muted)"></div>
-            </div>
-            <button class="btn sm pill" id="btnResetModelsFolder" data-i18n="settings.folder_auto"></button>
-            <button class="btn sm pill" id="btnPickModelsFolder" data-i18n="settings.folder_pick"></button>
-          </div>
-        </div>
-        <div class="form-grp" id="modelsTable"></div>
       </div>
       <div class="settings-body" id="settingsUpdates" style="display:none">
         <div class="form-grp">
@@ -361,9 +382,11 @@
           </div>
           <div class="form-line">
             <span id="updVersionLabel" style="color:var(--muted)">Version 1.0.0</span>
+            <button class="btn sm pri pill" id="btnInstallUpd" data-i18n="upd.install" style="display:none"></button>
             <button class="btn sm pill" id="btnCheckUpd" data-i18n="upd.check"></button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -374,12 +397,12 @@
       <div class="app-logo-lg" style="width:84px;height:84px;padding:0;background:transparent">
         <svg viewBox="0 0 100 100" width="84" height="84"><rect x="4" y="4" width="92" height="92" rx="22" fill="#a6b5fc"/><line x1="25" y1="71" x2="75" y2="71" stroke="#fbf9fd" stroke-width="4" stroke-linecap="round"/><polyline points="30,30 50,71 70,30" fill="none" stroke="#1e2238" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="71" r="5" fill="#7dd3c8" stroke="#1e2238" stroke-width="2.5"/><circle cx="75" cy="71" r="5" fill="#7dd3c8" stroke="#1e2238" stroke-width="2.5"/><rect x="24" y="24" width="12" height="12" rx="2" fill="#fbf9fd" stroke="#1e2238" stroke-width="2.5"/><rect x="64" y="24" width="12" height="12" rx="2" fill="#fbf9fd" stroke="#1e2238" stroke-width="2.5"/><rect x="44" y="65" width="12" height="12" rx="2" fill="#fbf9fd" stroke="#1e2238" stroke-width="2.5"/></svg>
       </div>
-      <div style="font-size:17px;font-weight:700"><span style="color:var(--brand)">m</span>VECTOR</div>
-      <div id="aboutVer" style="font-size:12px;color:var(--muted);margin-top:-6px">Version 1.0.0</div>
-      <p style="font-size:12px;max-width:300px" data-i18n="about.desc"></p>
-      <div style="font-size:12px;font-weight:700">Starbudweiser &amp; Gemini</div>
-      <p style="font-size:12px;color:var(--muted);max-width:300px" data-i18n="about.legal"></p>
-      <a id="aboutSupportLink" style="font-size:12px;color:var(--text);text-decoration:underline;cursor:pointer" data-i18n="about.support"></a>
+      <div style="font-size:calc(17px * var(--ts,1));font-weight:700"><span style="color:var(--brand)">m</span>VECTOR</div>
+      <div id="aboutVer" style="font-size:calc(12px * var(--ts,1));color:var(--muted);margin-top:-6px">Version 1.0.0</div>
+      <p style="font-size:calc(12px * var(--ts,1));max-width:300px" data-i18n="about.desc"></p>
+      <div style="font-size:calc(12px * var(--ts,1));font-weight:700">Starbudweiser &amp; Gemini</div>
+      <p style="font-size:calc(12px * var(--ts,1));color:var(--muted);max-width:300px" data-i18n="about.legal"></p>
+      <a id="aboutSupportLink" style="font-size:calc(12px * var(--ts,1));color:var(--text);text-decoration:underline;cursor:pointer" data-i18n="about.support"></a>
       <button class="btn sm pill" id="btnCloseAbout" style="margin-top:6px" data-i18n="settings.close"></button>
     </div>
   </div>

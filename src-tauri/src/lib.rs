@@ -1,3 +1,5 @@
+mod updater;
+
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use image::RgbaImage;
 use mvector_ai::redraw::{redraw_image_hd, RedrawRequest};
@@ -15,7 +17,7 @@ use mvector_core::{
     VectorizeOptions,
 };
 use rayon::prelude::*;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, State};
@@ -65,12 +67,6 @@ struct AppInfo {
     os: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-struct UpdateCheckResult {
-    available: bool,
-    latest_version: String,
-    release_url: Option<String>,
-}
 
 fn make_responsive_preview_svg(
     raw: &str,
@@ -516,41 +512,6 @@ fn remove_ai_model(model_id: String) -> Result<AiStatus, String> {
 }
 
 #[tauri::command]
-async fn check_github_update() -> Result<UpdateCheckResult, String> {
-    let current = env!("CARGO_PKG_VERSION");
-    let client = reqwest::Client::builder()
-        .user_agent("mVECTOR/1.0")
-        .build()
-        .map_err(|e| e.to_string())?;
-    let resp = client
-        .get("https://api.github.com/repos/starbudweiser/mVECTOR/releases/latest")
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-
-    if !resp.status().is_success() {
-        return Ok(UpdateCheckResult {
-            available: false,
-            latest_version: current.to_string(),
-            release_url: None,
-        });
-    }
-    let body = resp.text().await.map_err(|e| e.to_string())?;
-    let json: serde_json::Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
-    let tag = json["tag_name"]
-        .as_str()
-        .unwrap_or(current)
-        .trim_start_matches('v')
-        .to_string();
-    let url = json["html_url"].as_str().map(|s| s.to_string());
-    Ok(UpdateCheckResult {
-        available: tag != current && !tag.is_empty(),
-        latest_version: tag,
-        release_url: url,
-    })
-}
-
-#[tauri::command]
 async fn ai_redraw_current(
     app: AppHandle,
     crop: Option<mvector_core::CropRect>,
@@ -690,7 +651,8 @@ pub fn run() {
             set_models_folder,
             download_ai_model,
             remove_ai_model,
-            check_github_update,
+            updater::check_update,
+            updater::install_update,
             format_hex,
         ])
         .run(tauri::generate_context!())

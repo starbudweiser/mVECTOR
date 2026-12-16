@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr" data-th="sombre">
+<head>
+<meta charset="utf-8">
+<title>mVECTOR · Réglages : trois propositions</title>
+<style>
+/* Jetons repris de ui/tokens.css */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font:13px/1.4 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+
+:root, [data-th="sombre"]{
+  color-scheme:dark;
+  --bg:#131316;
+  --card:#1c1c1f;
+  --surface:#232327;
+  --float:#2c2c31;
+  --media:#0c0c0e;
+  --sunken:#161619;
+  --ctl:rgba(255,255,255,.07);
+  --ctl-hover:rgba(255,255,255,.12);
+  --selected:rgba(157,180,255,.16);
+  --sep:rgba(255,255,255,.09);
+  --text:#f4f3f7;
+  --muted:#a1a0ad;
+  --subtle:rgba(235,235,245,.44);
+  --brand:#7dd3c8;
+  --acc:#9db4ff;
+  --acc-hover:#b3c5ff;
+  --on-acc:#141726;
+  --acc-text:#b3c5ff;
+  --ok:#86dba6;
+  --ok-bg:rgba(134,219,166,.15);
+  --warn:#f9c48c;
+  --warn-bg:rgba(249,196,140,.16);
+  --danger:#f59b95;
+  --danger-bg:rgba(245,155,149,.16);
+  --indigo:#b4b5f8;
+  --cyan:#8adcd2;
+  --purple:#e5b3de;
+  --peach:#f9c49c;
+  --on-pastel:#1a1b26;
+  --scrim:rgba(0,0,0,.40);
+  --shadow-float:0 12px 24px rgba(0,0,0,.32);
+}
+
+[data-th="clair"]{
+  color-scheme:light;
+  --bg:#ece3d0;
+  --card:#f7f1e3;
+  --surface:#f7f1e3;
+  --float:#fbf7ec;
+  --media:#e0d6be;
+  --sunken:#e1d6bd;
+  --ctl:#e1d6bd;
+  --ctl-hover:#d8cbae;
+  --selected:#dbcdae;
+  --sep:#d6c9ab;
+  --text:#2b2619;
+  --muted:#5c533d;
+  --subtle:rgba(43,38,25,.48);
+  --brand:#2f8f83;
+  --acc:#6d82d9;
+  --acc-hover:#5b70c7;
+  --on-acc:#ffffff;
+  --acc-text:#3f54ab;
+  --ok:#276038;
+  --ok-bg:#d9e6c9;
+  --warn:#764b06;
+  --warn-bg:#f3e0b4;
+  --danger:#9e2c1b;
+  --danger-bg:#f2d5c8;
+  --indigo:#b9baf7;
+  --cyan:#9ae0d6;
+  --purple:#e9bce2;
+  --peach:#fbd0ad;
+  --on-pastel:#2b2619;
+  --scrim:rgba(43,38,25,.30);
+  --shadow-float:0 12px 24px rgba(43,38,25,.16);
+}
+  html,body{height:auto;overflow:auto}
+  body{padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pick{border:0;border-radius:12px;padding:9px 16px;background:var(--ctl);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+  .pick.on{background:var(--selected)}
+  .win{width:720px;max-width:100%;height:560px;background:var(--card);border-radius:22px;border:.5px solid var(--sep);box-shadow:var(--shadow-float);display:none;overflow:hidden}
+  .win.on{display:flex}
+  .col{flex-direction:column}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;flex:none}
+  .head h1{font-size:17px}
+  .close{border:0;border-radius:10px;padding:7px 14px;background:var(--ctl);color:var(--text);font:inherit;cursor:pointer}
+  .scroll{flex:1;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:18px}
+  .scroll>*{flex-shrink:0}
+  h2{font-size:12px;color:var(--muted);font-weight:600;margin:0 4px 6px}
+  .grp{background:var(--surface);border-radius:14px;overflow:hidden}
+  .ln{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 14px;min-height:48px}
+  .ln+.ln{border-top:.5px solid var(--sep)}
+  .ln small{display:block;color:var(--muted);font-size:11.5px}
+  .seg2{display:flex;background:var(--sunken);border-radius:10px;padding:2px;flex:none}
+  .seg2 b{font-weight:500;font-size:12px;padding:5px 0;width:64px;text-align:center;border-radius:8px;cursor:pointer}
+  .seg2 b.on{background:var(--selected)}
+  .ctl{border:0;border-radius:10px;padding:7px 12px;background:var(--ctl);color:var(--text);font:inherit;font-size:12px;flex:none;width:170px;text-align:center;cursor:pointer}
+  .sw{width:38px;height:22px;border-radius:11px;background:var(--ctl-hover);position:relative;flex:none;cursor:pointer}
+  .sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:9px;background:#fff;top:2px;left:2px}
+  .sw.on{background:var(--ok)}.sw.on::after{left:18px}
+  .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--on-pastel);flex:none}
+  .grow{flex:1;min-width:0}
+  .ok{color:var(--ok);font-size:12px;font-weight:600;flex:none}
+  /* A : barre latérale */
+  .side{width:180px;flex:none;background:var(--sunken);padding:18px 10px;display:flex;flex-direction:column;gap:4px}
+  .side .brand{padding:0 10px 12px;font-weight:700;font-size:15px}.side .brand i{font-style:normal;color:var(--brand)}
+  .nav{border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:8px 10px;border-radius:9px;cursor:pointer}
+  .nav:hover{background:var(--ctl)}.nav.on{background:var(--selected);font-weight:600}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  /* B : grandes tuiles */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 20px 14px;flex:none}
+  .tile{border:0;border-radius:14px;padding:10px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .tile.on{background:var(--selected)}
+  .page{display:none;flex-direction:column;gap:18px}.page.on{display:flex}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="pick on" data-w="a">A · Barre latérale</button>
+  <button class="pick" data-w="b">B · Quatre tuiles</button>
+  <button class="pick" data-w="c">C · Une seule page</button>
+  <button class="pick" id="theme">Clair / sombre</button>
+</div>
+
+<div class="win on" id="a">
+  <nav class="side"><div class="brand"><i>m</i>VECTOR</div>
+    <button class="nav on" data-p="gen">Général</button><button class="nav" data-p="mod">Modèles IA</button>
+    <button class="nav" data-p="red">Redessin IA</button><button class="nav" data-p="upd">Mises à jour</button></nav>
+  <div class="main"><div class="head"><h1 class="title">Général</h1><button class="close">Fermer</button></div><div class="scroll"></div></div>
+</div>
+
+<div class="win col" id="b">
+  <div class="head"><h1>Réglages</h1><button class="close">Fermer</button></div>
+  <div class="tiles">
+    <button class="tile on" data-p="gen"><span class="dot" style="background:var(--indigo)">Aa</span>Général</button>
+    <button class="tile" data-p="mod"><span class="dot" style="background:var(--cyan)">IA</span>Modèles</button>
+    <button class="tile" data-p="red"><span class="dot" style="background:var(--purple)">HD</span>Redessin</button>
+    <button class="tile" data-p="upd"><span class="dot" style="background:var(--peach)">↻</span>Mises à jour</button>
+  </div>
+  <div class="scroll"></div>
+</div>
+
+<div class="win col" id="c">
+  <div class="head"><h1>Réglages</h1><button class="close">Fermer</button></div>
+  <div class="scroll"></div>
+</div>
+
+<template id="gen"><div><h2>Apparence</h2><div class="grp">
+  <div class="ln"><span>Thème</span><div class="seg2"><b>Clair</b><b class="on">Sombre</b><b>Auto</b></div></div>
+  <div class="ln"><span>Langue</span><button class="ctl">Français</button></div></div></div>
+<div><h2>Lisibilité</h2><div class="grp">
+  <div class="ln"><span>Police très lisible<small>Atkinson Hyperlegible Next</small></span><i class="sw"></i></div>
+  <div class="ln"><span>Taille du texte</span><div class="seg2"><b class="on">100 %</b><b>115 %</b><b>130 %</b><b>150 %</b></div></div>
+  <div class="ln"><span>Taille de l’interface<small>⌥+ / ⌥− / ⌥0</small></span><div class="seg2"><b>90 %</b><b class="on">100 %</b><b>125 %</b><b>150 %</b></div></div></div></div></template>
+
+<template id="mod"><div><h2>Dossier partagé</h2><div class="grp"><div class="ln"><span class="grow">~/Modèles IA<small>Détecté sur ce Mac</small></span><button class="ctl">Choisir…</button></div></div></div>
+<div><h2>Détourage (calcul sur le processeur)</h2><div class="grp">
+  <div class="ln"><span class="dot" style="background:var(--indigo)">BI</span><span class="grow">BiRefNet Pro<small>Contours les plus précis · 466 Mo</small></span><span class="ok">Installé</span></div>
+  <div class="ln"><span class="dot" style="background:var(--cyan)">SA</span><span class="grow">SAM 2.1 Tiny<small>Isoler un élément au clic · 74 Mo</small></span><span class="ok">Installé</span></div>
+  <div class="ln"><span class="dot" style="background:var(--purple)">RM</span><span class="grow">RMBG-1.4<small>Rapide, usage non commercial · 42 Mo</small></span><span class="ok">Installé</span></div></div></div></template>
+
+<template id="red"><div><h2>Gemini Image (en ligne)</h2><div class="grp">
+  <div class="ln"><span>Clé API<small>Gardée sur ce Mac</small></span><button class="ctl">AIza…</button></div>
+  <div class="ln"><span>Modèle</span><button class="ctl">Nano Banana 2.1</button></div>
+  <div class="ln"><span>Résolution</span><div class="seg2"><b>1K</b><b class="on">2K</b></div></div></div></div></template>
+
+<template id="upd"><div><h2>Mises à jour</h2><div class="grp">
+  <div class="ln"><span>Installer automatiquement<small>Une recherche par jour, signature vérifiée</small></span><i class="sw on"></i></div>
+  <div class="ln"><span>Version 1.0.0<small>Dernière recherche : aujourd’hui</small></span><button class="ctl">Vérifier maintenant</button></div></div></div></template>
+
+<script>
+const names = { gen: "Général", mod: "Modèles IA", red: "Redessin IA", upd: "Mises à jour" };
+const show = (win, p) => {
+  win.querySelector(".scroll").replaceChildren(document.getElementById(p).content.cloneNode(true));
+  win.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", x.dataset.p === p));
+  const title = win.querySelector(".title");
+  if (title) title.textContent = names[p];
+};
+show(document.getElementById("a"), "gen");
+show(document.getElementById("b"), "gen");
+document.querySelector("#c .scroll").append(...Object.keys(names).map((p) => document.getElementById(p).content.cloneNode(true)));
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const nav = t.closest("[data-p]");
+  if (nav) show(nav.closest(".win"), nav.dataset.p);
+  const pick = t.closest("[data-w]");
+  if (pick) {
+    document.querySelectorAll(".win").forEach((w) => w.classList.toggle("on", w.id === pick.dataset.w));
+    document.querySelectorAll("[data-w]").forEach((b) => b.classList.toggle("on", b === pick));
+  }
+  if (t.classList.contains("sw")) t.classList.toggle("on");
+  if (t.tagName === "B") t.parentNode.querySelectorAll("b").forEach((b) => b.classList.toggle("on", b === t));
+  if (t.id === "theme") {
+    const h = document.documentElement;
+    h.dataset.th = h.dataset.th === "clair" ? "sombre" : "clair";
+  }
+});
+</script>
+</body>
+</html>

@@ -442,7 +442,7 @@ async function refreshAiStatus() {
       .map(
         (m, i) => `<div class="model-row">
         <span class="model-ico" style="background:${colors[i % colors.length]}">${m.id.slice(0, 2).toUpperCase()}</span>
-        <div style="flex:1"><b>${m.name}</b><div style="font-size:11.5px;color:var(--muted)">${m.size_mb} Mo${m.location ? ` · ${m.location}` : ""}</div></div>
+        <div style="flex:1"><b>${m.name}</b><div style="font-size:calc(11.5px * var(--ts,1));color:var(--muted)">${m.size_mb} Mo${m.location ? ` · ${m.location}` : ""}</div></div>
         ${
           m.installed
             ? m.removable
@@ -1023,9 +1023,11 @@ function setupEvents() {
   const openSettings = (tab = "general") => {
     $("modalSettings").classList.add("on");
     document.querySelectorAll(".s-tab").forEach((b) => b.classList.toggle("on", b.dataset.stab === tab));
-    $("settingsGeneral").style.display = tab === "general" ? "flex" : "none";
-    $("settingsModels").style.display = tab === "models" ? "flex" : "none";
-    $("settingsUpdates").style.display = tab === "updates" ? "flex" : "none";
+    for (const [id, name] of [["settingsGeneral", "general"], ["settingsModels", "models"], ["settingsRedraw", "redraw"], ["settingsUpdates", "updates"]]) {
+      $(id).style.display = tab === name ? "flex" : "none";
+    }
+    $("settingsTitle").dataset.i18n = `settings.${tab}`;
+    $("settingsTitle").textContent = t(state.lang, `settings.${tab}`);
   };
   $("btnOpenSettingsHome").onclick = () => openSettings("general");
   $("btnSettingsStudio").onclick = () => openSettings("general");
@@ -1049,14 +1051,91 @@ function setupEvents() {
     if (tauri?.opener) tauri.opener.openUrl("https://github.com/sponsors/starbudweiser");
   };
 
-  $("btnCheckUpd").onclick = async () => {
+  setupLegibility();
+  setupUpdates();
+}
+
+// ---------- Lisibilité : police, taille du texte, taille de l'interface ----------
+const UI_STEPS = [90, 100, 110, 125, 150];
+
+function setUiSize(pct) {
+  localStorage.setItem("mvector_ui_size", pct);
+  tauri?.webview?.getCurrentWebview().setZoom(pct / 100);
+  $("uiSizeSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === pct));
+}
+
+function setupLegibility() {
+  const readable = (on) => {
+    localStorage.setItem("mvector_readable", on ? "1" : "");
+    document.documentElement.classList.toggle("readable", on);
+    $("swReadable").classList.toggle("on", on);
+  };
+  const textSize = (pct) => {
+    localStorage.setItem("mvector_text_size", pct);
+    document.documentElement.style.setProperty("--ts", pct / 100);
+    $("textSizeSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === pct));
+  };
+  const uiSize = () => Number(localStorage.getItem("mvector_ui_size")) || 100;
+
+  $("swReadable").onclick = () => readable(!$("swReadable").classList.contains("on"));
+  $("textSizeSeg").querySelectorAll("button").forEach((b) => (b.onclick = () => textSize(Number(b.dataset.v))));
+  $("uiSizeSeg").querySelectorAll("button").forEach((b) => (b.onclick = () => setUiSize(Number(b.dataset.v))));
+  window.addEventListener("keydown", (e) => {
+    if (!e.altKey || e.metaKey || e.ctrlKey) return;
+    const i = UI_STEPS.findIndex((s) => s >= uiSize());
+    let next = null;
+    if (e.code === "Equal" || e.code === "NumpadAdd") next = UI_STEPS[Math.min(i + 1, UI_STEPS.length - 1)];
+    else if (e.code === "Minus" || e.code === "NumpadSubtract") next = UI_STEPS[Math.max(i - 1, 0)];
+    else if (e.code === "Digit0" || e.code === "Numpad0") next = 100;
+    if (next === null) return;
+    e.preventDefault();
+    setUiSize(next);
+  });
+
+  readable(localStorage.getItem("mvector_readable") === "1");
+  textSize(Number(localStorage.getItem("mvector_text_size")) || 100);
+  setUiSize(uiSize());
+}
+
+// ---------- Mises à jour ----------
+const DAY = 24 * 3600 * 1000;
+const autoUpdate = () => localStorage.getItem("mvector_auto_update") !== "0";
+
+async function checkUpdate(manual) {
+  try {
+    const u = await invoke("check_update");
+    localStorage.setItem("mvector_update_checked", Date.now());
+    $("btnInstallUpd").style.display = u.available && u.can_install ? "" : "none";
+    if (u.available) showToast(`${t(state.lang, "upd.available")} ${u.latest_version}`);
+    else if (manual) showToast(t(state.lang, "upd.up_to_date"));
+    // Installation seule uniquement quand rien n'est ouvert : jamais pendant un travail
+    const idle = !state.meta && !state.batchPaths.length && !$("progressOverlay").classList.contains("on");
+    if (!manual && u.available && u.can_install && autoUpdate() && idle) await invoke("install_update");
+  } catch (e) {
+    if (manual) showToast(String(e), true);
+  }
+}
+
+function setupUpdates() {
+  $("swAutoUpd").classList.toggle("on", autoUpdate());
+  $("swAutoUpd").onclick = () => {
+    const on = !autoUpdate();
+    localStorage.setItem("mvector_auto_update", on ? "1" : "0");
+    $("swAutoUpd").classList.toggle("on", on);
+  };
+  $("btnCheckUpd").onclick = () => checkUpdate(true);
+  $("btnInstallUpd").onclick = async () => {
     try {
-      const r = await invoke("check_github_update");
-      showToast(r.available ? `${t(state.lang, "upd.available")} ${r.latest_version}` : t(state.lang, "upd.up_to_date"));
+      await invoke("install_update");
     } catch (e) {
-      showToast(String(e));
+      showToast(String(e), true);
     }
   };
+  const due = () => {
+    if (autoUpdate() && Date.now() - Number(localStorage.getItem("mvector_update_checked") || 0) > DAY) checkUpdate(false);
+  };
+  setTimeout(due, 3000);
+  setInterval(due, 3600 * 1000);
 }
 
 async function init() {
