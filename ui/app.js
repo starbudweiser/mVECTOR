@@ -435,14 +435,19 @@ async function refreshAiStatus() {
       .join("");
 
     const colors = ["var(--indigo)", "var(--cyan)", "var(--purple)"];
+    $("modelsFolder").textContent = st.shared_dir || st.cache_dir;
+    $("modelsFolderHint").textContent = t(state.lang, st.shared_dir_chosen ? "settings.folder_chosen" : st.shared_dir ? "settings.folder_detected" : "settings.folder_default");
+    $("btnResetModelsFolder").style.display = st.shared_dir_chosen ? "" : "none";
     $("modelsTable").innerHTML = st.models
       .map(
         (m, i) => `<div class="model-row">
         <span class="model-ico" style="background:${colors[i % colors.length]}">${m.id.slice(0, 2).toUpperCase()}</span>
-        <div style="flex:1"><b>${m.name}</b><div style="font-size:11.5px;color:var(--muted)">${m.size_mb} Mo</div></div>
+        <div style="flex:1"><b>${m.name}</b><div style="font-size:11.5px;color:var(--muted)">${m.size_mb} Mo${m.location ? ` · ${m.location}` : ""}</div></div>
         ${
           m.installed
-            ? `<button class="btn sm pill" data-del-model="${m.id}">${t(state.lang, "settings.remove")}</button>`
+            ? m.removable
+              ? `<button class="btn sm pill" data-del-model="${m.id}">${t(state.lang, "settings.remove")}</button>`
+              : `<span class="pill-badge ok">${t(state.lang, "settings.installed")}</span>`
             : `<button class="btn sm pri pill" data-dl-model="${m.id}">${t(state.lang, "settings.download")}</button>`
         }
       </div>`
@@ -472,6 +477,16 @@ async function refreshAiStatus() {
 }
 
 function setupEvents() {
+  $("btnPickModelsFolder").onclick = async () => {
+    const dir = await tauri.dialog.open({ directory: true });
+    if (!dir) return;
+    await invoke("set_models_folder", { path: dir });
+    await refreshAiStatus();
+  };
+  $("btnResetModelsFolder").onclick = async () => {
+    await invoke("set_models_folder", { path: null });
+    await refreshAiStatus();
+  };
   // Navigation
   $("brandHome").onclick = () => switchView("viewWelcome");
   $("brandStudio").onclick = () => switchView("viewWelcome");

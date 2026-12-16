@@ -1,6 +1,6 @@
 //! Inférence ONNX locale (BiRefNet, RMBG-1.4, SAM 2.1 Tiny).
 
-use crate::{models_dir, AiError, AiResult, ModelKind};
+use crate::{locate, AiError, AiResult, ModelKind};
 use image::{imageops::FilterType, RgbaImage};
 use mvector_core::PromptPoint;
 use ort::{environment::Environment, session::Session, value::Tensor};
@@ -61,10 +61,12 @@ pub(crate) fn run(img: &RgbaImage, kind: ModelKind, points: &[PromptPoint]) -> A
     if rt.sessions.as_ref().map(|s| s.0) != Some(kind) {
         rt.sessions = None;
         let mut sessions = Vec::new();
-        for f in kind.files().iter().filter(|f| f.name.ends_with(".onnx")) {
+        let paths = locate::resolve(kind).ok_or_else(|| err("modèle introuvable"))?;
+        let graphs = paths.iter().zip(kind.files()).filter(|(_, f)| f.name.ends_with(".onnx"));
+        for (path, _) in graphs {
             let session = Session::builder(&rt.env)
                 .map_err(err)?
-                .commit_from_file(models_dir().join(f.name))
+                .commit_from_file(path)
                 .map_err(err)?;
             sessions.push(session);
         }

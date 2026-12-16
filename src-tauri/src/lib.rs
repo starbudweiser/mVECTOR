@@ -475,9 +475,22 @@ async fn run_batch(
     Ok(results)
 }
 
+/// La recherche des modèles lit le disque : hors du fil principal.
 #[tauri::command]
-fn get_ai_status() -> AiStatus {
-    mvector_ai::get_ai_status()
+async fn get_ai_status() -> Result<AiStatus, String> {
+    tokio::task::spawn_blocking(mvector_ai::get_ai_status)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn set_models_folder(path: Option<String>) -> Result<AiStatus, String> {
+    tokio::task::spawn_blocking(move || {
+        mvector_ai::set_models_folder(path.map(PathBuf::from));
+        mvector_ai::get_ai_status()
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -674,6 +687,7 @@ pub fn run() {
             export_current,
             run_batch,
             get_ai_status,
+            set_models_folder,
             download_ai_model,
             remove_ai_model,
             check_github_update,

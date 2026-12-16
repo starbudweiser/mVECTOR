@@ -1,6 +1,8 @@
 //! Gestionnaire de modèles locaux ONNX (BiRefNet Pro, SAM 2.1 Tiny, RMBG-2.0) et accélération matérielle.
 
 mod infer;
+mod locate;
+pub use locate::set_models_folder;
 pub mod redraw;
 
 use image::RgbaImage;
@@ -28,7 +30,7 @@ pub enum AiError {
 
 pub type AiResult<T> = Result<T, AiError>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelKind {
     BiRefNet,
@@ -79,11 +81,17 @@ impl ModelKind {
         }
     }
 
+    /// Sous-dossier utilisé dans un dossier de modèles partagé.
+    fn folder(self) -> &'static str {
+        match self {
+            ModelKind::BiRefNet => "BiRefNet",
+            ModelKind::Sam2Tiny => "SAM2.1-Tiny",
+            ModelKind::Rmbg2 => "RMBG-1.4",
+        }
+    }
+
     pub fn is_installed(self) -> bool {
-        let dir = models_dir();
-        self.files()
-            .iter()
-            .all(|f| std::fs::metadata(dir.join(f.name)).is_ok_and(|m| m.len() == f.size))
+        locate::resolve(self).is_some()
     }
 }
 
@@ -95,6 +103,10 @@ pub struct ModelInfo {
     pub size_mb: u32,
     pub installed: bool,
     pub local_size_bytes: u64,
+    /// Dossier où le modèle a été trouvé.
+    pub location: Option<String>,
+    /// Vrai si les fichiers sont dans le dossier de l'appli : eux seuls peuvent être supprimés.
+    pub removable: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -103,6 +115,9 @@ pub struct AiStatus {
     pub cache_dir: String,
     pub total_cache_bytes: u64,
     pub models: Vec<ModelInfo>,
+    /// Dossier de modèles partagé (choisi ou détecté), destination des téléchargements.
+    pub shared_dir: Option<String>,
+    pub shared_dir_chosen: bool,
 }
 
 pub fn models_dir() -> PathBuf {
@@ -116,18 +131,18 @@ pub fn detect_accelerator() -> String {
 }
 
 fn model_info(id: &str, kind: ModelKind, name: &str) -> ModelInfo {
-    let dir = models_dir();
-    let files = kind.files();
+    let size: u64 = kind.files().iter().map(|f| f.size).sum();
+    let found = locate::resolve(kind);
+    let folder = found.as_ref().and_then(|p| p[0].parent());
     ModelInfo {
         id: id.to_string(),
         kind,
         name: name.to_string(),
-        size_mb: (files.iter().map(|f| f.size).sum::<u64>() / 1_048_576) as u32,
-        installed: kind.is_installed(),
-        local_size_bytes: files
-            .iter()
-            .map(|f| std::fs::metadata(dir.join(f.name)).map(|m| m.len()).unwrap_or(0))
-            .sum(),
+        size_mb: (size / 1_048_576) as u32,
+        installed: found.is_some(),
+        local_size_bytes: if found.is_some() { size } else { 0 },
+        location: folder.map(|p| p.to_string_lossy().to_string()),
+        removable: folder == Some(models_dir().as_path()),
     }
 }
 
@@ -140,6 +155,8 @@ pub fn catalog() -> Vec<ModelInfo> {
 }
 
 pub fn get_ai_status() -> AiStatus {
+    locate::scan();
+    let (shared, chosen) = locate::shared();
     let dir = models_dir();
     let models = catalog();
     let total_cache_bytes = models.iter().map(|m| m.local_size_bytes).sum();
@@ -148,6 +165,8 @@ pub fn get_ai_status() -> AiStatus {
         cache_dir: dir.to_string_lossy().to_string(),
         total_cache_bytes,
         models,
+        shared_dir: shared.map(|p| p.to_string_lossy().to_string()),
+        shared_dir_chosen: chosen,
     }
 }
 
@@ -157,7 +176,10 @@ where
 {
     use tokio::io::AsyncWriteExt;
     let info = find(model_id)?;
-    let dir = models_dir();
+    if info.installed {
+        return Ok(info);
+    }
+    let dir = locate::download_dir(info.kind);
     tokio::fs::create_dir_all(&dir).await?;
     let client = reqwest::Client::builder()
         .user_agent("mVECTOR/1.0")
@@ -185,6 +207,7 @@ where
         }
         tokio::fs::rename(&tmp, dir.join(f.name)).await?;
     }
+    locate::scan();
     find(model_id)
 }
 
@@ -195,6 +218,8 @@ fn find(model_id: &str) -> AiResult<ModelInfo> {
         .ok_or_else(|| AiError::UnknownModel(model_id.to_string()))
 }
 
+/// Supprime un modèle du dossier de l'appli. Les fichiers partagés avec d'autres
+/// outils ne sont jamais touchés.
 pub fn remove_model(model_id: &str) -> AiResult<()> {
     let info = find(model_id)?;
     infer::unload();
@@ -208,6 +233,7 @@ pub fn remove_model(model_id: &str) -> AiResult<()> {
             std::fs::remove_file(path)?;
         }
     }
+    locate::scan();
     Ok(())
 }
 
